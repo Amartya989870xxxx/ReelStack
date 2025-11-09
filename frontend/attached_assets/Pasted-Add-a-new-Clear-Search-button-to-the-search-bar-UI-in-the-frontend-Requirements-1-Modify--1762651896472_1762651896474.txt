@@ -1,0 +1,65 @@
+Add a new "Clear Search" button to the search bar UI in the frontend.
+
+✅ Requirements:
+1. Modify index.html (or index.tsx if using React) in the frontend:
+   - Locate the container where the existing search input and the AI Search button are placed.
+   - Add a new button **to the right** of the AI Search button:
+     ```html
+     <button
+       id="clear-search-btn"
+       class="px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-xl shadow-sm transition whitespace-nowrap"
+     >
+       🧹 Clear
+     </button>
+     ```
+
+2. In index.tsx (or the main frontend JS file where searchInput and aiSearchBtn are handled):
+   - Add a new event listener for the clear button:
+     ```ts
+     const clearSearchBtn = document.getElementById("clear-search-btn");
+
+     if (clearSearchBtn) {
+       clearSearchBtn.addEventListener("click", async () => {
+         // Reset input value
+         if (searchInput) searchInput.value = "";
+
+         // Reset search query variable
+         searchQuery = "";
+
+         // Show temporary loader UI
+         if (videoGrid)
+           videoGrid.innerHTML = `
+             <div class="col-span-full text-center text-gray-500 py-6">
+               <svg class="animate-spin h-6 w-6 text-gray-400 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+               </svg>
+               <p>Loading all videos...</p>
+             </div>`;
+
+         try {
+           await loadVideosFromBackend();
+           renderVideos();
+         } catch (err) {
+           console.error("Failed to reload videos:", err);
+           videoGrid!.innerHTML = `
+             <p class="text-red-500 col-span-full text-center">Failed to reload videos. Please refresh the page.</p>`;
+         }
+       });
+     }
+     ```
+
+3. Keep all existing instant text filtering and AI Search functionality unchanged.
+
+4. Ensure pressing **🧹 Clear**:
+   - Clears the current input field
+   - Resets searchQuery
+   - Reloads all videos from backend
+   - Displays all cards again
+
+5. Do not remove or rename any existing elements (`search-input`, `ai-search-btn`, etc.).
+
+After applying changes, the UI should have three working search states:
+- Typing in search box → instant filter
+- Clicking 🤖 AI Search → AI-assisted search
+- Clicking 🧹 Clear → resets everything and reloads videos

@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reelstack - Remember every reel.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/index.tsx"></script>
+    <style>
+      :root {
+        --bg-color: #ffffff;
+        --text-color: #1a1a1a;
+        --accent-color: #ff4500;
+        --accent-color-dark: #e03e00;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background-color: #fdfdff;
+        color: var(--text-color);
+        font-family: "Inter", sans-serif;
+        cursor: none;
+        overflow-x: hidden;
+      }
+      .font-serif {
+        font-family: "Playfair Display", serif;
+      }
+      .cursor-dot,
+      .cursor-outline {
+        pointer-events: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        z-index: 9999;
+        opacity: 0;
+        transition:
+          opacity 0.3s ease-in-out,
+          transform 0.2s ease-in-out;
+      }
+      .cursor-dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--accent-color);
+      }
+      .cursor-outline {
+        width: 40px;
+        height: 40px;
+        border: 2px solid var(--accent-color);
+      }
+      body:hover .cursor-dot,
+      body:hover .cursor-outline {
+        opacity: 1;
+      }
+      .cursor-outline.grow {
+        transform: translate(-50%, -50%) scale(1.5);
+        background-color: var(--accent-color);
+        opacity: 0.5;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 12px 28px;
+        border-radius: 999px;
+        font-weight: 500;
+        transition:
+          transform 0.2s ease-out,
+          background-color 0.2s ease-out;
+      }
+      .btn:hover {
+        transform: scale(1.05);
+      }
+      .btn-dark {
+        background-color: var(--text-color);
+        color: var(--bg-color);
+      }
+      .btn-accent {
+        background-color: var(--accent-color);
+        color: white;
+      }
+      .btn-accent:hover {
+        background-color: var(--accent-color-dark);
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.8s ease-out,
+          transform 0.8s ease-out;
+      }
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Manifesto Styles */
+      .drop-cap {
+        font-size: 4.5rem; /* 72px */
+        float: left;
+        margin-right: 0.75rem;
+        line-height: 0.8;
+        margin-top: 0.5rem;
+      }
+      .manifesto-no-list span {
+        color: var(--accent-color);
+        font-weight: 700;
+      }
+
+      /* Frosted Glass Effect */
+      .frosted-glass {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Hero Floating Cards Animation */
+      .hero-visuals {
+        perspective: 1000px;
+      }
+      .floating-card {
+        position: absolute;
+        transform-style: preserve-3d;
+        animation: float 10s ease-in-out infinite;
+      }
+      #ai-search-btn:hover {
+        box-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+      }
+      @keyframes float {
+        0% {
+          transform: translateY(0px) rotateX(0deg) rotateY(0deg);
+        }
+        50% {
+          transform: translateY(-25px) rotateX(5deg) rotateY(-5deg);
+        }
+        100% {
+          transform: translateY(0px) rotateX(0deg) rotateY(0deg);
+        }
+      }
+
+      /* Testimonial Section */
+      .testimonial-bubble {
+        position: absolute;
+        padding: 1rem 1.5rem;
+        border-radius: 1.5rem;
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        text-align: left;
+        animation: testimonial-float 12s ease-in-out infinite;
+      }
+      .testimonial-bubble img {
+        position: absolute;
+        bottom: -20px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      @keyframes testimonial-float {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      /* Animated Mesh Gradient Background */
+      .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.7;
+      }
+      .blob1 {
+        width: 400px;
+        height: 400px;
+        background: #ffc0cb; /* soft pink */
+        top: 10%;
+        left: 10%;
+        animation: move1 15s infinite alternate;
+      }
+      .blob2 {
+        width: 300px;
+        height: 300px;
+        background: #fafad2; /* pale yellow */
+        top: 60%;
+        left: 20%;
+        animation: move2 18s infinite alternate-reverse;
+      }
+      .blob3 {
+        width: 350px;
+        height: 350px;
+        background: #dda0dd; /* light purple */
+        top: 20%;
+        left: 70%;
+        animation: move3 20s infinite alternate;
+      }
+      .blob4 {
+        width: 300px;
+        height: 300px;
+        background: #add8e6; /* light blue */
+        top: 50%;
+        left: 50%;
+        animation: move4 16s infinite alternate-reverse;
+      }
+      @keyframes move1 {
+        from {
+          transform: translate(-50%, -50%) rotate(0deg) scale(1);
+        }
+        to {
+          transform: translate(50%, 50%) rotate(180deg) scale(1.2);
+        }
+      }
+      @keyframes move2 {
+        from {
+          transform: translate(0, 0) rotate(0deg) scale(1.1);
+        }
+        to {
+          transform: translate(-30%, 40%) rotate(270deg) scale(1);
+        }
+      }
+      @keyframes move3 {
+        from {
+          transform: translate(0, 0) rotate(0deg) scale(1);
+        }
+        to {
+          transform: translate(40%, -60%) rotate(360deg) scale(1.3);
+        }
+      }
+      @keyframes move4 {
+        from {
+          transform: translate(0, 0) rotate(0deg) scale(0.9);
+        }
+        to {
+          transform: translate(60%, 20%) rotate(-270deg) scale(1.1);
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/genai": "https://cdn.jsdelivr.net/npm/@google/genai@1.29.0/+esm"
+        }
+      }
+    </script>
+  </head>
+  <body class="antialiased">
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <div class="fixed inset-0 -z-50 overflow-hidden">
+      <div class="blob blob1"></div>
+      <div class="blob blob2"></div>
+      <div class="blob blob3"></div>
+      <div class="blob blob4"></div>
+    </div>
+
+    <main id="landing-page">
+      <header
+        class="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center"
+      >
+        <h1 class="font-serif text-2xl font-bold tracking-wider">reelstack</h1>
+        <nav class="flex gap-6 items-center">
+          <button
+            class="text-lg font-medium hover:text-gray-600 transition"
+            data-action="close-dashboard"
+          >
+            Home
+          </button>
+          <button
+            class="text-lg font-medium hover:text-gray-600 transition"
+            data-action="open-dashboard"
+          >
+            Dashboard
+          </button>
+        </nav>
+      </header>
+
+      <section
+        class="relative min-h-screen flex flex-col items-center justify-center text-center pt-24 px-4 overflow-hidden"
+      >
+        <div class="relative z-10 max-w-4xl mx-auto">
+          <h2 class="font-serif text-6xl md:text-8xl font-bold reveal">
+            Remember every reel.
+          </h2>
+          <h2
+            class="font-serif text-6xl md:text-8xl font-bold mt-2 reveal"
+            style="transition-delay: 200ms"
+          >
+            Organize nothing.
+          </h2>
+          <p
+            class="mt-8 max-w-2xl mx-auto text-lg text-gray-700 reveal"
+            style="transition-delay: 400ms"
+          >
+            The ultimate library for your video mind. Just save it. Artificial
+            intelligence takes care of the rest.
+          </p>
+          <div class="mt-10 reveal" style="transition-delay: 600ms">
+            <button class="btn btn-accent text-lg" data-action="open-dashboard">
+              Get Started for Free
+            </button>
+          </div>
+        </div>
+
+        <!-- Floating Cards Visual - Opacity increased for visibility -->
+        <div class="hero-visuals absolute inset-0 -z-10 opacity-20">
+          <div
+            class="floating-card rounded-2xl frosted-glass"
+            style="
+              width: 220px;
+              height: 120px;
+              top: 20%;
+              left: 15%;
+              animation-delay: -2s;
+            "
+          ></div>
+          <div
+            class="floating-card rounded-2xl frosted-glass"
+            style="
+              width: 280px;
+              height: 160px;
+              top: 30%;
+              left: 65%;
+              animation-delay: 0s;
+            "
+          ></div>
+          <div
+            class="floating-card rounded-2xl frosted-glass"
+            style="
+              width: 180px;
+              height: 100px;
+              top: 65%;
+              left: 10%;
+              animation-delay: -5s;
+            "
+          ></div>
+          <div
+            class="floating-card rounded-2xl frosted-glass"
+            style="
+              width: 240px;
+              height: 140px;
+              top: 70%;
+              left: 75%;
+              animation-delay: -3s;
+            "
+          ></div>
+        </div>
+      </section>
+
+      <!-- Add Video Section -->
+      <section class="py-16 px-4 relative z-10">
+        <div class="max-w-4xl mx-auto">
+          <div
+            class="bg-white/80 backdrop-blur-lg rounded-3xl shadow-2xl p-8 md:p-12 border border-white/20 reveal"
+          >
+            <h3
+              class="font-serif text-3xl md:text-4xl font-bold mb-3 text-center bg-gradient-to-r from-orange-500 to-pink-500 bg-clip-text text-transparent"
+            >
+              Start Building Your Library
+            </h3>
+            <p class="text-center text-gray-600 mb-8 text-lg">
+              Paste a video link and watch AI organize it for you
+            </p>
+
+            <form id="add-video-form" class="flex flex-col gap-4">
+              <div class="flex flex-col sm:flex-row gap-4">
+                <input
+                  type="url"
+                  id="video-url-input"
+                  placeholder="Paste a video link from YouTube, Instagram, TikTok, etc."
+                  required
+                  class="flex-1 px-5 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition text-base"
+                />
+                <button
+                  type="submit"
+                  class="btn btn-accent text-base font-semibold px-8 py-4 shadow-lg hover:shadow-xl whitespace-nowrap"
+                >
+                  <svg
+                    class="w-5 h-5 inline mr-2"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                      clip-rule="evenodd"
+                    ></path>
+                  </svg>
+                  Save Video
+                </button>
+              </div>
+              <div>
+                <label
+                  for="video-customize-input"
+                  class="block text-sm font-semibold text-gray-700 mb-2 flex items-center"
+                >
+                  <svg
+                    class="w-4 h-4 mr-1.5 text-orange-500"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"
+                    ></path>
+                  </svg>
+                  Customize
+                  <span class="text-gray-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="video-customize-input"
+                  placeholder="Ask AI to customize the tag with which you want to save this video"
+                  class="w-full px-5 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition text-base"
+                />
+              </div>
+              <div>
+                <label
+                  for="video-notes-input"
+                  class="block text-sm font-semibold text-gray-700 mb-2 flex items-center"
+                >
+                  <svg
+                    class="w-4 h-4 mr-1.5 text-purple-500"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"
+                    ></path>
+                  </svg>
+                  Notes
+                  <span class="text-gray-400 font-normal">(Optional)</span>
+                </label>
+                <textarea
+                  id="video-notes-input"
+                  placeholder="Add your personal notes about this video (e.g., why you saved it, key takeaways, ideas...)"
+                  rows="3"
+                  class="w-full px-5 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400 focus:outline-none transition text-base resize-none"
+                ></textarea>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-24 px-4 relative overflow-hidden">
+        <div class="max-w-3xl mx-auto text-center reveal">
+          <h3 class="text-sm uppercase tracking-widest text-gray-500">
+            Our Manifesto
+          </h3>
+          <div
+            class="mt-12 text-left text-xl md:text-2xl text-gray-800 font-serif leading-relaxed space-y-8"
+          >
+            <p>
+              <span class="drop-cap font-serif">I</span>n a time when endless
+              feeds compete for our attention, when every scroll is a bid for
+              our data, our inspiration becomes fleeting. The gems we discover
+              are lost to the algorithm, replaced by the next trending sound.
+            </p>
+            <p>
+              Our creative minds have been taken captive – by social approval
+              systems, by disappearing stories, and by platforms designed to
+              keep us scrolling, not saving. Our best ideas are scattered across
+              forgotten likes and browser tabs.
+            </p>
+            <p>
+              What should have never been lost is now yours again.
+              <strong class="font-bold">We promise:</strong>
+            </p>
+          </div>
+        </div>
+        <div
+          class="max-w-3xl mx-auto mt-12 reveal"
+          style="transition-delay: 200ms"
+        >
+          <ul
+            class="manifesto-no-list text-2xl md:text-3xl font-serif space-y-4 text-center text-gray-800"
+          >
+            <li><span>NO</span> endless scrolling</li>
+            <li><span>NO</span> algorithmic feeds</li>
+            <li><span>NO</span> invasive tracking</li>
+            <li><span>NO</span> disappearing content</li>
+            <li><span>NO</span> social pressure</li>
+            <li><span>NO</span> ads</li>
+          </ul>
+        </div>
+        <div
+          class="text-center mt-20 reveal"
+          style="transition-delay: 400ms; z-index: 10; position: relative"
+        >
+          <h2 class="font-serif text-4xl md:text-5xl">
+            Welcome to <span class="font-bold tracking-wider">reelstack</span>
+          </h2>
+          <h2 class="font-serif text-4xl md:text-5xl">...your new library.</h2>
+        </div>
+      </section>
+
+      <section class="py-20 px-4">
+        <div class="text-center max-w-3xl mx-auto">
+          <h3 class="font-serif text-4xl md:text-5xl font-bold reveal">
+            Folders are dead. This is your personal video search engine.
+          </h3>
+          <p class="mt-6 text-lg text-gray-700 reveal">
+            Stop wasting time organizing. Reelstack's powerful search finds any
+            video you've saved in an instant, based on content, creator, or even
+            spoken words.
+          </p>
+        </div>
+      </section>
+
+      <section class="py-20 px-4">
+        <div class="text-center mb-16">
+          <h3 class="font-serif text-4xl md:text-5xl font-bold reveal">
+            A treasure trove of ideas, inspiration & references.
+          </h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+          <div class="frosted-glass p-8 rounded-2xl reveal">
+            <h4 class="font-serif text-2xl font-bold mb-3">One-click Saving</h4>
+            <p class="text-gray-700">
+              Save any reel or video from any platform with a simple copy-paste.
+              No more lost links.
+            </p>
+          </div>
+          <div
+            class="frosted-glass p-8 rounded-2xl reveal"
+            style="transition-delay: 200ms"
+          >
+            <h4 class="font-serif text-2xl font-bold mb-3">Smart Tagging</h4>
+            <p class="text-gray-700">
+              Our AI automatically analyzes and tags your videos, making them
+              instantly searchable and discoverable.
+            </p>
+          </div>
+          <div class="frosted-glass p-8 rounded-2xl reveal">
+            <h4 class="font-serif text-2xl font-bold mb-3">
+              Watch without Distractions
+            </h4>
+            <p class="text-gray-700">
+              Enjoy your saved content in a clean, minimalist player, free from
+              ads, comments, and other distractions.
+            </p>
+          </div>
+          <div
+            class="frosted-glass p-8 rounded-2xl reveal"
+            style="transition-delay: 200ms"
+          >
+            <h4 class="font-serif text-2xl font-bold mb-3">
+              Instant Collections
+            </h4>
+            <p class="text-gray-700">
+              Reelstack intelligently groups related videos, helping you
+              discover patterns and connections in your saved content.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-24 px-4 relative text-center overflow-hidden">
+        <h2
+          class="font-serif text-4xl md:text-6xl font-bold reveal text-gray-800"
+        >
+          Trusted by creators<br />& curators everywhere.
+        </h2>
+        <div class="relative mt-8 max-w-6xl mx-auto min-h-[500px]">
+          <div
+            class="testimonial-bubble w-72 reveal"
+            style="top: 10%; left: 5%; animation-delay: -2s"
+          >
+            <p>
+              "Finally, a place for all the reels I thought I'd lost! This is a
+              game changer. 🔥"
+            </p>
+            <img
+              src="https://i.pravatar.cc/40?img=1"
+              alt="User Avatar"
+              style="right: 20px"
+            />
+          </div>
+
+          <div
+            class="testimonial-bubble w-80 reveal"
+            style="top: 30%; right: 2%; animation-delay: -5s"
+          >
+            <p>
+              "The best tool for my creative workflow. I save references and
+              ideas here daily. It's the service I am the happiest to use."
+            </p>
+            <img
+              src="https://i.pravatar.cc/40?img=2"
+              alt="User Avatar"
+              style="left: 20px"
+            />
+          </div>
+
+          <div
+            class="testimonial-bubble w-64 reveal"
+            style="top: 60%; left: 15%; animation-delay: -8s"
+          >
+            <p>
+              "Reelstack is immensely underrated. One of my favorite apps for
+              sure."
+            </p>
+            <img
+              src="https://i.pravatar.cc/40?img=3"
+              alt="User Avatar"
+              style="right: 20px"
+            />
+          </div>
+
+          <div
+            class="testimonial-bubble w-96 reveal"
+            style="top: 75%; right: 10%; animation-delay: -3s"
+          >
+            <p>
+              "It’s literally a place for you to materialize your mind! You
+              throw any type of media there and it organizes the content
+              automatically."
+            </p>
+            <img
+              src="https://i.pravatar.cc/40?img=4"
+              alt="User Avatar"
+              style="left: 20px"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="py-20 px-4 text-center text-gray-800">
+        <div class="max-w-4xl mx-auto">
+          <h3 class="font-serif text-4xl md:text-5xl font-bold reveal">
+            For visual minds of all kinds.
+          </h3>
+          <p class="mt-6 text-lg opacity-90 reveal">
+            Stop letting great content slip away. Build your personal library of
+            inspiration, knowledge, and entertainment.
+          </p>
+          <div class="mt-10 reveal">
+            <button class="btn btn-dark text-lg" data-action="open-dashboard">
+              Start Building Your Reelstack
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="text-center py-12 px-4">
+        <p class="font-serif text-2xl font-bold tracking-wider">reelstack</p>
+        <p class="text-gray-500 mt-2">
+          &copy; 2024 Reelstack. Your personal video library.
+        </p>
+      </footer>
+    </main>
+
+    <div
+      id="dashboard-page"
+      class="hidden min-h-screen bg-gradient-to-br from-gray-50 to-gray-100"
+    >
+      <header
+        class="p-6 flex justify-between items-center border-b bg-white shadow-sm sticky top-0 z-40"
+      >
+        <h1 class="font-serif text-2xl font-bold tracking-wider">reelstack</h1>
+        <nav class="flex gap-6 items-center">
+          <button
+            class="text-lg font-medium hover:text-gray-600 transition"
+            data-action="close-dashboard"
+          >
+            Home
+          </button>
+          <button
+            class="text-lg font-medium text-orange-600 transition"
+            data-action="open-dashboard"
+          >
+            Dashboard
+          </button>
+        </nav>
+      </header>
+
+      <section class="p-6 md:p-10">
+        <div class="max-w-7xl mx-auto">
+          <div class="mb-10">
+            <h2
+              class="font-serif text-5xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent"
+            >
+              Your Video Library
+            </h2>
+            <p class="text-gray-600 mt-3 text-lg">
+              Organize your inspiration. Powered by AI.
+            </p>
+          </div>
+
+          <!-- Summary Customisation Section -->
+          <div class="bg-white rounded-2xl shadow-xl p-8 mb-10">
+            <h3 class="font-serif text-2xl font-bold mb-4 flex items-center">
+              <svg
+                class="w-6 h-6 mr-2 text-blue-500"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                  clip-rule="evenodd"
+                ></path>
+              </svg>
+              Summary Customisation
+            </h3>
+            <div class="flex flex-col sm:flex-row gap-4">
+              <input
+                type="text"
+                id="summarize-custom-input"
+                placeholder="Tell me how do you want ai to summarize your videos"
+                class="flex-1 px-5 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-blue-400 focus:outline-none transition text-base"
+              />
+              <button
+                id="save-summarize-btn"
+                class="px-8 py-4 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition whitespace-nowrap"
+              >
+                <svg
+                  class="w-5 h-5 inline mr-2"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293zM9 4a1 1 0 012 0v2H9V4z"
+                  ></path>
+                </svg>
+                Save
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div
+              class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 gap-4"
+            >
+              <h3 class="font-serif text-3xl font-bold flex items-center">
+                <svg
+                  class="w-7 h-7 mr-2 text-purple-500"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"
+                  ></path>
+                </svg>
+                Your Collection
+              </h3>
+              <div
+                class="flex items-center gap-3 bg-white px-4 py-2 rounded-lg shadow-sm"
+              >
+                <svg
+                  class="w-4 h-4 text-gray-500"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M3 3a1 1 0 000 2h11a1 1 0 100-2H3zM3 7a1 1 0 000 2h7a1 1 0 100-2H3zM3 11a1 1 0 100 2h4a1 1 0 100-2H3zM15 8a1 1 0 10-2 0v5.586l-1.293-1.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L15 13.586V8z"
+                  ></path>
+                </svg>
+                <select
+                  id="sort-videos"
+                  class="border-0 text-sm font-medium text-gray-700 focus:ring-0 focus:outline-none cursor-pointer"
+                >
+                  <option value="date_desc">Newest First</option>
+                  <option value="date_asc">Oldest First</option>
+                  <option value="title_asc">Title (A-Z)</option>
+                  <option value="title_desc">Title (Z-A)</option>
+                  <option value="platform_asc">Platform (A-Z)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <div class="relative">
+                <svg
+                  class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+                <!-- <input 
+                      type="text" 
+                      id="search-input" 
+                      placeholder="Search by title, description, tags, or platform..." 
+                      class="w-full pl-12 pr-4 py-4 bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400 focus:outline-none transition text-base shadow-sm"
+                  /> -->
+                <div class="relative flex gap-3 items-center">
+                  <div class="flex-1 relative">
+                    <svg
+                      class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                        clip-rule="evenodd"
+                      ></path>
+                    </svg>
+                    <input
+                      type="text"
+                      id="search-input"
+                      placeholder="Search by title, description, tags, or platform..."
+                      class="w-full pl-12 pr-4 py-4 bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400 focus:outline-none transition text-base shadow-sm"
+                    />
+                  </div>
+
+                  <!-- AI Search Button -->
+                  <button
+                    id="ai-search-btn"
+                    class="px-6 py-3 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition whitespace-nowrap"
+                  >
+                    🤖 AI Search
+                  </button>
+
+                  <!-- Clear Search Button -->
+                  <button
+                    id="clear-search-btn"
+                    class="px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-xl shadow-sm transition whitespace-nowrap"
+                  >
+                    🧹 Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="video-grid"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+            >
+              <!-- Video cards will be injected here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
